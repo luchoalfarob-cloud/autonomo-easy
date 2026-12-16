@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Autónomo Easy</title>
+<meta name="claude:search" content="Autónomo Easy es una app web en español para organizarse: agenda semanal de tareas, cuentas de autónomo con ingresos, gastos y estimación trimestral de IVA e IRPF, y menú semanal con lista de la compra. Tiene versión gratis y Premium por suscripción, y un asistente de ayuda. Diseño limpio en blanco, gris acero, negro y rojo, con barra de pestañas abajo como una app de iPad.">
+<meta name="theme-color" content="#16191c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Autónomo Easy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16191c);--ink:light-dark(#111315,#eef1f3);--mut:light-dark(#5b6470,#9aa5b1);--pan:light-dark(#d5dbe0,#22272c);--pan2:light-dark(#eef1f3,#1c2024);--line:light-dark(#c3cad1,#333a41);--red:#e8251a;--ok:light-dark(#11804a,#4cc98a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,6vw,44px)}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 16px;background:var(--pan);font-weight:600}
+button.pri{background:var(--red);color:#fff}button.ink{background:var(--ink);color:var(--bg)}
+button.lnk{background:none;padding:0 6px;color:var(--mut);text-decoration:underline}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--bg)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+a{color:inherit}
+header{position:sticky;top:0;z-index:5;background:#16191c;color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 10px max(16px,env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
+header b{font-family:"Inter Tight";font-size:22px;flex:1}header b i{color:var(--red);font-style:normal}
+header button{background:#2a3036;color:#fff;min-height:38px;padding:0 12px;font-size:14px}
+header .pill{background:var(--red)}
+main{max-width:1000px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-left)) calc(96px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mut)}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--ink);box-shadow:inset 0 3px 0 var(--red)}
+.hero{background:var(--pan);border-radius:16px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--pan2);border-radius:14px;padding:16px}
+.mut{color:var(--mut);font-size:14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:12px 0}
+.week button{padding:6px 0;min-height:64px;display:flex;flex-direction:column;align-items:center;background:var(--bg);font-weight:500;font-size:13px}
+.week button b{font:700 20px "Inter Tight"}
+.week button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.week button.hoy b{color:var(--red)}
+.week button .dot{width:6px;height:6px;border-radius:3px;background:var(--red);margin-top:2px}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+ul.list li:last-child{border:0}
+.chk{width:28px;height:28px;min-height:28px;padding:0;border-radius:8px;border:2px solid var(--ink);background:none;flex:none}
+.chk[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.done{text-decoration:line-through;color:var(--mut)}
+.x{background:none;color:var(--mut);padding:0 8px;min-width:44px}
+.big{font:700 clamp(28px,5vw,40px)/1.05 "Inter Tight"}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--bg);border-radius:12px;padding:12px}
+.kpi span{display:block;font-size:13px;color:var(--mut)}
+.kpi b{font:700 22px "Inter Tight"}
+.neg{color:var(--red)}.pos{color:var(--ok)}
+.lock{position:relative}
+.lock>.veil{position:absolute;inset:0;border-radius:14px;background:color-mix(in srgb,var(--pan2) 70%,transparent);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px}
+.tabs{display:flex;gap:6px;margin:4px 0 14px;flex-wrap:wrap}
+.tabs button{background:var(--pan2);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.mov{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mov small{color:var(--mut)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));gap:10px}
+.dia{background:var(--pan2);border-radius:12px;padding:10px}
+.dia h3{font-size:15px;margin-bottom:6px}
+.slot{width:100%;text-align:left;background:var(--bg);font-weight:500;font-size:14px;padding:6px 10px;margin-top:6px;display:block;min-height:52px}
+.slot small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;background:var(--red);color:#fff;font-weight:600}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.45);display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:12px;z-index:30;display:none;max-width:92vw;align-items:center;gap:10px}
+.toast button{background:var(--red);color:#fff;min-height:38px}
+.hint{background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mut)}
+.hint b{display:block;color:var(--ink);font-size:17px;margin-bottom:4px}
+.hint button{margin-top:10px}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.quick button{min-height:56px;font-size:17px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{background:var(--bg);border:1px solid var(--line);font-weight:500;min-height:40px;border-radius:20px;font-size:15px}
+.paso{font-size:56px;line-height:1;margin:6px 0 10px;color:var(--red);font-family:"Inter Tight"}
+.dots{display:flex;gap:6px;justify-content:center;margin:14px 0}.dots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--red);width:22px}
+.total{background:var(--pan2);border-radius:12px;padding:12px;margin-top:14px;font-weight:600}
+.expl{font-size:14px;color:var(--mut);margin:4px 0 0}
+@media(min-width:700px){body{font-size:17px}nav button{min-height:72px;font-size:15px}nav button svg{width:28px;height:28px}button{min-height:50px}.week button{min-height:78px}.chk{width:34px;height:34px;min-height:34px}}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:50vh;overflow:auto;padding:4px 0}
+.msg{padding:10px 14px;border-radius:14px;max-width:85%;white-space:pre-wrap}
+.msg.yo{align-self:flex-end;background:var(--ink);color:var(--bg)}
+.msg.bot{align-self:flex-start;background:var(--pan)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.plan{border:2px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.plan.best{border-color:var(--red)}
+.plan b{font:700 26px "Inter Tight";display:block}
+#print{display:none}
+@media print{body>*{display:none!important}#print{display:block!important;color:#000;background:#fff;padding:20px}}
+.fac{font-size:14px}.fac table{width:100%;border-collapse:collapse;margin:16px 0}.fac td,.fac th{border-bottom:1px solid #ccc;padding:6px;text-align:left}.fac .r{text-align:right}
+@media(prefers-reduced-motion:no-preference){.sheet{animation:up .2s ease-out}@keyframes up{from{transform:translateY(30px);opacity:0}}}
+</style>
+</head>
+<body>
+<header><b>Autónomo <i>Easy</i></b><button id="bPrem" class="pill">Hazte Premium</button><button id="bAyudaH" aria-label="Guía rápida">?</button><button id="bAjustes" aria-label="Ajustes">⚙︎ Ajustes</button></header>
+<main id="app"><p>Cargando Autónomo Easy…</p></main>
+<nav id="nav">
+<button data-v="agenda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agenda</button>
+<button data-v="cuentas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Cuentas</button>
+<button data-v="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v8a3 3 0 0 0 6 0V3M7 3v18M17 3c-2 2-3 5-3 8h3v10"/></svg>Menú</button>
+<button data-v="ayuda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/></svg>Ayuda</button>
+</nav>
+<div class="ov" id="ov"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div id="print"></div>
+<script>
+{
+/* ===== CONFIGURACIÓN: aquí se pegan los enlaces cuando estén creados ===== */
+const CONFIG = {
+  api: "https://autonomo-easy.lucho-alfarob-fcc.workers.dev", // Worker de Cloudflare
+  pagoMensual: "https://buy.stripe.com/test_00w14n67e81VeVb3aT7Re02", // Payment Link de Stripe (SANDBOX), mensual
+  pagoAnual: "https://buy.stripe.com/test_7sY7sLgLSgyr7sJ8vd7Re01", // Payment Link de Stripe (SANDBOX), anual
+  portal: "https://billing.stripe.com/p/login/test_28E14n2V295Z6oF4eX7Re00", // portal de cliente (SANDBOX)
+  email: "lucho.alfarob@gmail.com", // email de soporte
+  precioMes: "2,99 €", precioAnio: "24,99 €",
+  limiteGratis: 10,
+  codigoDemo: "PRUEBA2027" // solo funciona mientras no haya pagos configurados
+};
+
+/* ===== Utilidades ===== */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const addD = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const lunes = d => addD(d, -((d.getDay()+6)%7));
+const DIAS = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const DIASL = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const eur = n => (Math.round(n*100)/100).toLocaleString('es-ES',{style:'currency',currency:'EUR'});
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const largo = d => DIASL[(d.getDay()+6)%7]+', '+d.getDate()+' de '+MESES[d.getMonth()];
+function toast(t, deshacer){ const e=$('#toast'); e.innerHTML='<span>'+esc(t)+'</span>'+(deshacer?'<button type="button" id="undo">Deshacer</button>':''); e.style.display='flex'; toast.u=deshacer; clearTimeout(toast.t); toast.t=setTimeout(()=>{e.style.display='none';toast.u=null;},deshacer?6000:2600); }
+document.getElementById('toast').addEventListener('click', e=>{ if(e.target.id==='undo'&&toast.u){ toast.u(); toast.u=null; e.currentTarget.style.display='none'; save(); render(); } });
+function borrarCon(arr, id, msg){ const i=S[arr].findIndex(x=>x.id===id); if(i<0) return; const [x]=S[arr].splice(i,1); save(); render(); toast(msg, ()=>S[arr].splice(i,0,x)); }
+
+/* ===== Datos (se guardan solo en este dispositivo) ===== */
+const KEY = 'aldia.v1';
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || null; } catch(e) { S = null; }
+if (!S) S = { tareas:[], movs:[], menu:{}, compra:[], perfil:{nombre:'',nif:'',dir:''}, premium:null };
+for (const k of ['tareas','movs','compra']) S[k] = S[k] || [];
+S.menu = S.menu || {}; S.perfil = S.perfil || {nombre:'',nif:'',dir:''};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+
+const premium = () => !!S.premium && (S.premium.demo || (S.premium.hasta||0)*1000 > Date.now());
+const pagosListos = () => !!(CONFIG.api && (CONFIG.pagoMensual || CONFIG.pagoAnual));
+
+/* ===== Calendario fiscal (orientativo) ===== */
+const FISCAL = [
+  ['2027-02-01','Modelos 303 y 130 del 4.º trimestre de 2026 y resumen anual 390'],
+  ['2027-04-20','Modelos 303 y 130 del 1.er trimestre de 2027'],
+  ['2027-06-30','Fin de la campaña de la Renta 2026'],
+  ['2027-07-20','Modelos 303 y 130 del 2.º trimestre de 2027'],
+  ['2027-10-20','Modelos 303 y 130 del 3.er trimestre de 2027'],
+  ['2028-01-31','Modelos 303 y 130 del 4.º trimestre de 2027 y resumen 390']
+];
+
+/* ===== Recetario rápido ===== */
+const RECETAS = [
+  ['Lentejas con verduras','lentejas, zanahoria, cebolla, pimiento, patata'],
+  ['Tortilla de patatas','huevos, patatas, cebolla, aceite de oliva'],
+  ['Pollo al horno con patatas','pollo, patatas, limón, ajo'],
+  ['Ensalada mixta','lechuga, tomate, atún, huevos, aceitunas'],
+  ['Macarrones con tomate','macarrones, tomate triturado, cebolla, queso rallado'],
+  ['Merluza a la plancha','merluza, limón, ajo, perejil'],
+  ['Crema de calabacín','calabacín, patata, cebolla, quesitos'],
+  ['Arroz a la cubana','arroz, tomate frito, huevos, plátano'],
+  ['Garbanzos con espinacas','garbanzos, espinacas, ajo, pimentón'],
+  ['Revuelto de champiñones','huevos, champiñones, ajo, pan'],
+  ['Salmón con verduras','salmón, brócoli, zanahoria, limón'],
+  ['Pisto con huevo','calabacín, pimiento, cebolla, tomate, huevos']
+];
+
+/* ===== Preguntas frecuentes (también las usa el asistente) ===== */
+const FAQ = [
+  ['¿Qué incluye la versión gratis?','Agenda semanal con tareas, menú semanal, lista de la compra a mano, calendario fiscal y hasta '+CONFIG.limiteGratis+' movimientos de ingresos o gastos.','gratis gratuita incluye free'],
+  ['¿Qué añade Premium?','Movimientos ilimitados, estimación trimestral del IVA (modelo 303) y del IRPF (modelo 130), facturas listas para imprimir o guardar en PDF, lista de la compra automática desde el menú y recetario rápido.','premium añade incluye ventajas suscripcion'],
+  ['¿Cuánto cuesta?','Premium cuesta '+CONFIG.precioMes+' al mes o '+CONFIG.precioAnio+' al año (sale más barato). IVA incluido.','precio cuesta cuanto vale pagar coste tarifa'],
+  ['¿Cómo pago?','Pulsa «Hazte Premium», elige mensual o anual y paga con tarjeta, Apple Pay o Google Pay en la página segura de Stripe. Después vuelve a la app, pulsa «Ya he pagado» y escribe el mismo email.','pago pagar tarjeta stripe apple pay comprar'],
+  ['¿Cómo cancelo la suscripción?','Desde Ajustes → «Gestionar suscripción» entras en el portal de Stripe y la cancelas en un toque. Sigues siendo Premium hasta el final del periodo pagado.','cancelar baja anular darme de baja suscripcion portal'],
+  ['He pagado y no me sale Premium','Ve a Ajustes → «Ya he pagado» y escribe exactamente el email que usaste al pagar. Si sigue sin funcionar, escríbenos y lo resolvemos a mano.','pagado no funciona premium activar desbloquear email'],
+  ['¿Puedo usarlo en otro dispositivo?','Sí. Abre Autónomo Easy en el otro dispositivo y activa Premium con tu email. Tus datos no viajan solos: usa Ajustes → «Copia de seguridad» para pasarlos.','otro dispositivo movil ipad ordenador sincronizar'],
+  ['¿Dónde se guardan mis datos?','Solo en tu dispositivo, no en ningún servidor. Por eso conviene hacer una copia de seguridad de vez en cuando desde Ajustes.','datos privacidad guardan nube seguridad copia borrar'],
+  ['¿Cómo la instalo en el iPhone o iPad?','Abre la web en Safari, pulsa el botón Compartir y elige «Añadir a pantalla de inicio». Se abrirá como una app, también sin conexión.','instalar iphone ipad pantalla inicio safari app'],
+  ['¿Y en Android?','Abre la web en Chrome, menú ⋮ → «Instalar aplicación» o «Añadir a pantalla de inicio».','android instalar chrome'],
+  ['¿Los cálculos de IVA e IRPF son oficiales?','Son una estimación orientativa para que no te pille el trimestre por sorpresa. La presentación oficial se hace en la sede de la Agencia Tributaria; ante dudas, consulta a tu gestor.','oficial hacienda aeat iva irpf 303 130 gestor calculo'],
+  ['¿Qué es el modelo 303?','Es la declaración trimestral del IVA: el IVA que cobras en tus facturas menos el IVA que pagas en tus gastos deducibles.','303 iva trimestral'],
+  ['¿Qué es el modelo 130?','Es el pago fraccionado del IRPF: el 20 % de tu beneficio acumulado del año, menos las retenciones que te han hecho y lo ya pagado en trimestres anteriores. Si en tus facturas te retienen en la mayoría, puede que no tengas que presentarlo.','130 irpf pago fraccionado retencion'],
+  ['¿Hay reembolsos?','Si algo no te ha funcionado, escríbenos en los primeros 14 días y lo revisamos contigo.','reembolso devolucion devolver dinero'],
+  ['¿Cómo contacto con una persona?','Escribe a '+CONFIG.email+' y te contestamos lo antes posible.','contacto persona humano email correo soporte ayuda']
+];
+
+/* ===== Navegación ===== */
+const VISTAS = ['agenda','cuentas','menu','ayuda'];
+let vista = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'agenda';
+let diaSel = iso(new Date());
+let semMenu = iso(lunes(new Date()));
+let filtro = 'trimestre';
+const chatLog = [];
+
+function go(v){ vista = v; try { history.replaceState(null,'','#'+v); } catch(e) {} render(); try{window.scrollTo(0,0)}catch(e){}; }
+
+function render(){
+  for (const b of document.querySelectorAll('#nav button')) b.toggleAttribute('aria-current', b.dataset.v===vista), b.dataset.v===vista && b.setAttribute('aria-current','page');
+  $('#bPrem').textContent = premium() ? 'Premium ✓' : 'Hazte Premium';
+  $('#app').innerHTML = ({agenda:vAgenda, cuentas:vCuentas, menu:vMenu, ayuda:vAyuda})[vista]();
+  if (vista==='ayuda') pintaChat();
+}
+
+/* ===== AGENDA ===== */
+function vAgenda(){
+  const sel = parse(diaSel), l = lunes(sel), hoy = iso(new Date());
+  const dias = [...Array(7)].map((_,i)=>addD(l,i));
+  const tareas = S.tareas.filter(t=>t.fecha===diaSel);
+  const pend = S.tareas.filter(t=>!t.hecha && t.fecha<hoy);
+  const prox = FISCAL.filter(([f])=>f>=hoy).slice(0,1)[0];
+  const falta = prox ? Math.round((parse(prox[0])-parse(hoy))/864e5) : null;
+  return `
+  <section class="hero">
+    <p class="mut" style="margin:0">${diaSel===hoy?'Hoy, ':''}${esc(largo(sel))}</p>
+    <h1>${tareas.length ? (tareas.filter(t=>!t.hecha).length ? tareas.filter(t=>!t.hecha).length+' por hacer' : 'Todo hecho ✓') : 'Día despejado'}</h1>
+    <p class="expl">Toca un día para ver o apuntar sus tareas. El punto rojo indica que hay algo pendiente.</p>
+    <div class="week" role="group" aria-label="Semana">
+      ${dias.map((d,i)=>{const s=iso(d);return `<button data-act="dia" data-d="${s}" aria-pressed="${s===diaSel}" class="${s===hoy?'hoy':''}">${DIAS[i]}<b>${d.getDate()}</b>${S.tareas.some(t=>t.fecha===s&&!t.hecha)?'<span class="dot"></span>':''}</button>`}).join('')}
+    </div>
+    <div class="row"><button data-act="sem" data-n="-7" aria-label="Semana anterior">‹ Anterior</button><button data-act="dia" data-d="${hoy}">Hoy</button><button data-act="sem" data-n="7" aria-label="Semana siguiente">Siguiente ›</button></div>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <h2>Tareas</h2>
+      <form class="row" data-form="tarea" style="margin:12px 0"><input class="grow" name="t" placeholder="Escribe una tarea y pulsa Añadir" aria-label="Nueva tarea" autocomplete="off" enterkeyhint="done"><button class="pri">Añadir</button></form>
+      <ul class="list">${tareas.map(t=>`<li><button class="chk" data-act="hecha" data-id="${t.id}" aria-pressed="${!!t.hecha}" aria-label="Marcar hecha">${t.hecha?'✓':''}</button><span class="grow ${t.hecha?'done':''}">${esc(t.texto)}</span><button class="x" data-act="borraT" data-id="${t.id}" aria-label="Borrar tarea">✕</button></li>`).join('') || '<li class="mut">Nada apuntado este día. Escribe arriba, por ejemplo «Llamar al gestor».</li>'}</ul>
+      ${pend.length?`<p class="mut">Tienes ${pend.length} tarea${pend.length>1?'s':''} atrasada${pend.length>1?'s':''}. <button class="lnk" data-act="traer">Pasarlas a este día</button></p>`:''}
+    </section>
+    <section class="card">
+      <h2>Próximo plazo fiscal</h2>
+      ${prox?`<p class="big" style="margin:10px 0 4px">${falta===0?'Hoy':falta===1?'Mañana':'En '+falta+' días'}</p><p style="margin:0">${esc(prox[1])}</p><p class="mut">Hasta el ${esc(largo(parse(prox[0])))}</p>`:'<p>No hay plazos cargados.</p>'}
+      <button data-act="fiscal">Ver calendario completo</button>
+      <h3 style="margin-top:18px">Comida de hoy</h3>
+      ${(()=>{const m=S.menu[hoy]||{};return `<p style="margin:6px 0">${esc(m.comida?.plato||'—')} · <span class="mut">cena:</span> ${esc(m.cena?.plato||'—')}</p>`})()}
+    </section>
+  </div>`;
+}
+
+/* ===== CUENTAS ===== */
+const trimestre = d => Math.floor(d.getMonth()/3)+1;
+function calc(year, q){
+  const r = {ing:0, gas:0, ivaR:0, ivaS:0, ret:0};
+  const acc = {ing:0, gas:0, ret:0};
+  for (const m of S.movs){
+    const d = parse(m.fecha); if (d.getFullYear()!==year) continue;
+    const mq = trimestre(d); const b = +m.base||0;
+    if (mq<=q){ if (m.tipo==='ingreso'){ acc.ing+=b; acc.ret+=b*(+m.ret||0)/100; } else acc.gas+=b; }
+    if (mq===q){ if (m.tipo==='ingreso'){ r.ing+=b; r.ivaR+=b*(+m.iva||0)/100; r.ret+=b*(+m.ret||0)/100; } else { r.gas+=b; r.ivaS+=b*(+m.iva||0)/100; } }
+  }
+  let previos = 0;
+  for (let k=1;k<q;k++) previos += calc130(year,k).pago;
+  r.iva = r.ivaR - r.ivaS;
+  r.rend = acc.ing - acc.gas;
+  r.irpf = Math.max(0, Math.max(0,r.rend)*0.2 - acc.ret - previos);
+  return r;
+}
+function calc130(year,q){ const c = calc(year,q); return {pago:c.irpf}; }
+
+function vCuentas(){
+  const hoy = new Date(), y = hoy.getFullYear(), q = trimestre(hoy);
+  const c = calc(y,q);
+  const lista = S.movs.slice().sort((a,b)=>b.fecha.localeCompare(a.fecha)).filter(m=>{
+    if (filtro==='todo') return true; const d=parse(m.fecha); return d.getFullYear()===y && trimestre(d)===q;
+  });
+  const p = premium(), lleno = !p && S.movs.length>=CONFIG.limiteGratis;
+  return `
+  <section class="hero">
+    <p class="mut" style="margin:0">${q}.º trimestre de ${y}</p>
+    <h1>${S.movs.length?eur(c.ing-c.gas)+' de beneficio':'Tus cuentas, claras'}</h1>
+    <p class="expl">${S.movs.length?'Lo que has ganado este trimestre: ingresos menos gastos, sin IVA.':'Apunta lo que cobras y lo que gastas. Autónomo Easy te dice cuánto apartar para Hacienda.'}</p>
+    <div class="quick"><button class="pri" data-act="nuevoMov" data-t="ingreso">+ Ingreso</button><button class="ink" data-act="nuevoMov" data-t="gasto">+ Gasto</button></div>
+    <div class="kpis">
+      <div class="kpi"><span>Ingresos (base)</span><b>${eur(c.ing)}</b></div>
+      <div class="kpi"><span>Gastos (base)</span><b>${eur(c.gas)}</b></div>
+    </div>
+  </section>
+  <div class="grid2">
+    <section class="card lock">
+      <h2>Aparta para Hacienda</h2>
+      <p class="big" style="margin:8px 0 0">${eur(Math.max(0,c.iva)+c.irpf)}</p>
+      <p class="expl">Lo que pagarás el ${esc(proxPlazo())} por este trimestre.</p>
+      <div class="kpis">
+        <div class="kpi"><span>IVA (modelo 303)</span><b class="${c.iva>0?'neg':'pos'}">${eur(c.iva)}</b></div>
+        <div class="kpi"><span>IRPF (modelo 130)</span><b class="${c.irpf>0?'neg':'pos'}">${eur(c.irpf)}</b></div>
+      </div>
+      <p class="mut">${c.iva<0?'IVA a compensar en el siguiente trimestre. ':''}Estimación orientativa con tus datos; la presentación oficial se hace en la Agencia Tributaria.</p>
+      ${p?'':`<div class="veil"><span class="tag">Premium</span><b>Calcula tu IVA e IRPF trimestral</b><button class="pri" data-act="prem">Desbloquear</button></div>`}
+    </section>
+    <section class="card">
+      <h2>Ingresos y gastos</h2>
+      ${lleno?`<p class="mut">Has llegado a ${CONFIG.limiteGratis} movimientos de la versión gratis. <button class="lnk" data-act="prem">Hazte Premium</button> para seguir.</p>`:''}
+      ${!p?`<p class="mut">${S.movs.length}/${CONFIG.limiteGratis} en la versión gratis</p>`:''}
+      <div class="tabs"><button data-act="filtro" data-f="trimestre" aria-pressed="${filtro==='trimestre'}">Este trimestre</button><button data-act="filtro" data-f="todo" aria-pressed="${filtro==='todo'}">Todo</button></div>
+      ${lista.map(m=>{const b=+m.base||0, tot=b+b*(+m.iva||0)/100-(m.tipo==='ingreso'?b*(+m.ret||0)/100:0);
+        return `<div class="mov"><div><b>${esc(m.concepto||'(sin concepto)')}</b><br><small>${esc(m.fecha.split('-').reverse().join('/'))} · ${esc(m.quien||'')} ${m.tipo==='ingreso'?'· factura '+esc(numFac(m)):''}</small></div>
+        <div style="text-align:right"><b class="${m.tipo==='ingreso'?'pos':'neg'}">${m.tipo==='ingreso'?'+':'−'}${eur(tot)}</b><br>
+        ${m.tipo==='ingreso'?`<button class="lnk" data-act="factura" data-id="${m.id}">Factura</button>`:''}<button class="lnk" data-act="editMov" data-id="${m.id}">Editar</button></div></div>`}).join('') || `<div class="hint"><b>Aún no hay nada apuntado</b>Pulsa «+ Ingreso» cuando cobres un trabajo o «+ Gasto» cuando pagues algo del negocio.<br><button data-act="ejemplo">Ver con datos de ejemplo</button></div>`}
+    </section>
+  </div>`;
+}
+function numFac(m){
+  const y = m.fecha.slice(0,4);
+  const del = S.movs.filter(x=>x.tipo==='ingreso'&&x.fecha.slice(0,4)===y).sort((a,b)=>a.fecha.localeCompare(b.fecha)||a.id.localeCompare(b.id));
+  return y+'-'+String(del.findIndex(x=>x.id===m.id)+1).padStart(3,'0');
+}
+function formMov(m){
+  m = m || {tipo:'ingreso', fecha:iso(new Date()), iva:21, ret:0};
+  if (typeof m==='string') m = {tipo:m, fecha:iso(new Date()), iva:21, ret:0};
+  abre(`<h2>${m.id?'Editar':'Nuevo'} ${m.tipo==='ingreso'?'ingreso':'gasto'}</h2>
+  <form data-form="mov" data-id="${m.id||''}">
+    <div class="tabs" role="group" aria-label="Tipo"><button type="button" data-act="tipo" data-t="ingreso" aria-pressed="${m.tipo==='ingreso'}">Ingreso / factura</button><button type="button" data-act="tipo" data-t="gasto" aria-pressed="${m.tipo==='gasto'}">Gasto</button></div>
+    <input type="hidden" name="tipo" value="${m.tipo}">
+    <label for="f1">Fecha</label><input id="f1" type="date" name="fecha" value="${esc(m.fecha)}" required>
+    <label for="f2">Concepto</label><input id="f2" name="concepto" value="${esc(m.concepto||'')}" placeholder="Diseño de logotipo" required>
+    <label for="f3">${m.tipo==='ingreso'?'Cliente':'Proveedor'}</label><input id="f3" name="quien" value="${esc(m.quien||'')}">
+    ${m.tipo==='ingreso'?`<label for="f3b">NIF y dirección del cliente (para la factura)</label><input id="f3b" name="quienDatos" value="${esc(m.quienDatos||'')}">`:''}
+    <label for="f4">Importe sin IVA, €</label><input id="f4" name="base" type="number" step="0.01" inputmode="decimal" value="${esc(m.base??'')}" required>
+    <div class="row"><div class="grow"><label for="f5">IVA</label><select id="f5" name="iva">${[21,10,4,0].map(v=>`<option value="${v}" ${+m.iva===v?'selected':''}>${v} %</option>`).join('')}</select></div>
+    ${m.tipo==='ingreso'?`<div class="grow"><label for="f6">Retención IRPF</label><select id="f6" name="ret">${[0,7,15].map(v=>`<option value="${v}" ${+m.ret===v?'selected':''}>${v} %</option>`).join('')}</select></div>`:''}</div>
+    <div class="total" id="fTot"></div>
+    <div class="row" style="margin-top:18px"><button class="pri grow">Guardar</button>${m.id?`<button type="button" data-act="borraMov" data-id="${m.id}">Borrar</button>`:''}<button type="button" data-act="cierra">Cancelar</button></div>
+  </form>`);
+}
+function totMov(){ const f=$('[data-form=mov]'); const o=$('#fTot'); if(!f||!o) return; const E=f.elements; const b=+String(E.base.value).replace(',','.')||0, iva=b*(+E.iva.value)/100, ret=E.ret?b*(+E.ret.value)/100:0;
+  o.textContent = E.tipo.value==='ingreso' ? 'Tu cliente te paga: '+eur(b+iva-ret)+(ret?' (con '+eur(ret)+' de retención)':'') : 'Pagas en total: '+eur(b+iva)+' · IVA que te deduces: '+eur(iva); }
+document.addEventListener('input', e=>{ if(e.target.closest('[data-form=mov]')) totMov(); });
+function proxPlazo(){ const h=iso(new Date()); const p=FISCAL.find(([f,t])=>f>=h&&/303/.test(t)); return p?largo(parse(p[0])):'próximo plazo'; }
+function factura(m){
+  const b=+m.base||0, iva=b*(+m.iva||0)/100, ret=b*(+m.ret||0)/100, P=S.perfil;
+  return `<div class="fac">
+  <h2>Factura ${esc(numFac(m))}</h2>
+  <p>Fecha: ${esc(m.fecha.split('-').reverse().join('/'))}</p>
+  <div class="grid2"><div><b>Emisor</b><br>${esc(P.nombre||'Tu nombre (rellénalo en Ajustes)')}<br>NIF: ${esc(P.nif||'—')}<br>${esc(P.dir||'')}</div>
+  <div><b>Cliente</b><br>${esc(m.quien||'—')}<br>${esc(m.quienDatos||'')}</div></div>
+  <table><tr><th>Concepto</th><th class="r">Importe</th></tr><tr><td>${esc(m.concepto)}</td><td class="r">${eur(b)}</td></tr>
+  <tr><td>IVA ${+m.iva} %</td><td class="r">${eur(iva)}</td></tr>
+  ${ret?`<tr><td>Retención IRPF ${+m.ret} %</td><td class="r">−${eur(ret)}</td></tr>`:''}
+  <tr><th>Total a pagar</th><th class="r">${eur(b+iva-ret)}</th></tr></table></div>`;
+}
+
+/* ===== MENÚ ===== */
+function vMenu(){
+  const l = parse(semMenu), p = premium();
+  const dias = [...Array(7)].map((_,i)=>addD(l,i));
+  const fin = dias[6];
+  return `
+  <section class="hero">
+    <p class="mut" style="margin:0">Semana del ${l.getDate()} de ${MESES[l.getMonth()]} al ${fin.getDate()} de ${MESES[fin.getMonth()]}</p>
+    <h1>Menú semanal</h1>
+    <p class="expl">Toca una comida para elegir el plato. Con sus ingredientes, Autónomo Easy te hace la lista de la compra.</p>
+    <div class="row" style="margin-top:12px"><button data-act="semM" data-n="-7">‹ Anterior</button><button data-act="semM" data-n="0">Esta semana</button><button data-act="semM" data-n="7">Siguiente ›</button></div>
+  </section>
+  <div class="menu">${dias.map((d,i)=>{const s=iso(d), m=S.menu[s]||{};return `<div class="dia"><h3>${DIASL[i]} ${d.getDate()}</h3>
+    ${['comida','cena'].map(k=>`<button class="slot" data-act="slot" data-d="${s}" data-k="${k}"><small>${k==='comida'?'Comida':'Cena'}</small>${esc(m[k]?.plato||'+ Añadir')}</button>`).join('')}</div>`}).join('')}</div>
+  <section class="card" style="margin-top:16px">
+    <div class="row"><h2 class="grow">Lista de la compra</h2><button class="${p?'pri':''}" data-act="genCompra">${p?'':'🔒 '}Crear desde el menú</button></div>
+    <form class="row" data-form="compra" style="margin:12px 0"><input class="grow" name="t" placeholder="Añadir producto…" aria-label="Producto" autocomplete="off"><button class="ink">Añadir</button></form>
+    <ul class="list">${S.compra.map(c=>`<li><button class="chk" data-act="hechaC" data-id="${c.id}" aria-pressed="${!!c.hecha}" aria-label="Marcar comprado">${c.hecha?'✓':''}</button><span class="grow ${c.hecha?'done':''}">${esc(c.texto)}</span><button class="x" data-act="borraC" data-id="${c.id}" aria-label="Borrar">✕</button></li>`).join('') || '<li class="mut">La lista está vacía. Escribe arriba lo que necesites.</li>'}</ul>
+    ${S.compra.some(c=>c.hecha)?'<button class="lnk" data-act="limpiaC">Quitar lo ya comprado</button>':''}
+  </section>`;
+}
+function formSlot(d,k){
+  const m = (S.menu[d]||{})[k] || {};
+  const p = premium();
+  abre(`<h2>${esc(largo(parse(d)))} · ${k}</h2>
+  <form data-form="slot" data-d="${d}" data-k="${k}">
+    <label for="s1">Plato</label><input id="s1" name="plato" value="${esc(m.plato||'')}" placeholder="Lentejas con verduras">
+    <label for="s2">Ingredientes (separados por comas)</label><textarea id="s2" name="ing" rows="2">${esc(m.ing||'')}</textarea>
+    <div class="row" style="margin-top:16px"><button class="pri grow">Guardar</button><button type="button" data-act="vaciaSlot" data-d="${d}" data-k="${k}">Vaciar</button></div>
+  </form>
+  <h3 style="margin-top:18px">Recetario rápido ${p?'':'<span class="tag">Premium</span>'}</h3>
+  <div class="row" style="margin-top:8px">${RECETAS.map((r,i)=>`<button data-act="receta" data-i="${i}" ${p?'':'disabled style="opacity:.5"'}>${esc(r[0])}</button>`).join('')}</div>`);
+}
+
+/* ===== AYUDA ===== */
+function vAyuda(){
+  return `
+  <section class="hero"><h1>¿En qué te ayudo?</h1><p style="margin:8px 0 0">Pregunta lo que quieras sobre la app, la suscripción o tus cuentas. Si no lo resuelvo, te paso con una persona.</p></section>
+  <div class="grid2">
+    <section class="card">
+      <h2>Asistente</h2>
+      <div class="chat" id="chat" aria-live="polite"></div>
+      <div class="chips">${['¿Cómo cancelo?','¿Qué es el modelo 303?','¿Cómo la instalo en el iPad?','¿Dónde están mis datos?'].map(q=>`<button data-act="rapida">${esc(q)}</button>`).join('')}</div>
+      <form class="row" data-form="chat" style="margin-top:10px"><input class="grow" name="q" placeholder="Escribe tu pregunta…" aria-label="Tu pregunta" autocomplete="off"><button class="pri">Enviar</button></form>
+      <p class="mut">¿Prefieres una persona? Escribe a <a href="mailto:${esc(CONFIG.email)}?subject=Ayuda%20Aut%C3%B3nomo%20Easy">${esc(CONFIG.email)}</a></p>
+    </section>
+    <section class="card"><h2>Preguntas frecuentes</h2>${FAQ.map(f=>`<details><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join('')}</section>
+  </div>`;
+}
+function pintaChat(){
+  const c = $('#chat'); if (!c) return;
+  const log = chatLog.length ? chatLog : [{r:'bot', t:'¡Hola! Soy el asistente de Autónomo Easy. Pregúntame, por ejemplo, «¿cómo cancelo?» o «¿qué es el modelo 130?».'}];
+  c.innerHTML = log.map(m=>`<div class="msg ${m.r}">${esc(m.t)}</div>`).join('');
+  c.scrollTop = c.scrollHeight;
+}
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function respuestaLocal(q){
+  const w = norm(q).split(/[^a-z0-9ñ]+/).filter(x=>x.length>2);
+  let best=null, score=0;
+  for (const f of FAQ){ const bag = norm(f[0]+' '+f[2]); const s = w.filter(x=>bag.includes(x)).length; if (s>score){score=s;best=f;} }
+  return best ? best[1] : 'No tengo una respuesta segura para eso. Escribe a '+CONFIG.email+' y una persona te ayuda.';
+}
+async function pregunta(q){
+  chatLog.push({r:'yo', t:q}); chatLog.push({r:'bot', t:'…'}); pintaChat();
+  let t = null;
+  if (CONFIG.api){
+    try {
+      const hist = chatLog.slice(0,-1).slice(-6).map(m=>({role:m.r==='yo'?'user':'assistant', content:m.t.slice(0,500)}));
+      const r = await fetch(CONFIG.api+'/soporte', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({mensajes:hist})});
+      if (r.ok){ const j = await r.json(); t = j.respuesta; }
+    } catch(e) {}
+  }
+  chatLog[chatLog.length-1].t = t || respuestaLocal(q); pintaChat();
+}
+
+/* ===== PREMIUM ===== */
+function vPremium(){
+  const p = premium();
+  abre(`<span class="tag">Premium</span><h2 style="margin-top:8px">${p?'Ya eres Premium':'Todo Autónomo Easy, sin límites'}</h2>
+  <ul><li>Movimientos ilimitados</li><li>IVA (303) e IRPF (130) calculados cada trimestre</li><li>Facturas listas para imprimir o guardar en PDF</li><li>Lista de la compra automática y recetario</li></ul>
+  ${p?`<p class="mut">${S.premium.demo?'Modo prueba activado.':'Activo hasta el '+esc(largo(new Date(S.premium.hasta*1000)))+' (se renueva solo).'}</p>`:`
+  <div class="plans"><div class="plan"><span>Mensual</span><b>${CONFIG.precioMes}</b><button class="ink" data-act="pagar" data-p="pagoMensual" style="width:100%">Elegir</button></div>
+  <div class="plan best"><span>Anual · ahorra 30 %</span><b>${CONFIG.precioAnio}</b><button class="pri" data-act="pagar" data-p="pagoAnual" style="width:100%">Elegir</button></div></div>`}
+  <form data-form="activar"><label for="a1">${pagosListos()?'¿Ya has pagado? Escribe el email que usaste':'Código de prueba (versión de pruebas)'}</label>
+  <div class="row"><input id="a1" class="grow" name="v" ${pagosListos()?'type="email" placeholder="tu@email.com"':'placeholder="Código"'} autocomplete="email"><button class="ink">Activar</button></div></form>
+  <p id="aMsg" class="mut"></p>
+  <button data-act="cierra" style="width:100%;margin-top:8px">Cerrar</button>`);
+}
+async function activar(v){
+  const msg = $('#aMsg'); v = v.trim();
+  if (!pagosListos()){
+    if (v.toUpperCase()===CONFIG.codigoDemo){ S.premium={demo:true}; save(); cierra(); render(); toast('Premium de prueba activado'); }
+    else msg.textContent = 'Código no válido.';
+    return;
+  }
+  msg.textContent = 'Comprobando…';
+  try {
+    const r = await fetch(CONFIG.api+'/premium', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:v})});
+    const j = await r.json();
+    if (j.ok){ S.premium = {email:v.toLowerCase(), hasta:j.hasta}; save(); cierra(); render(); toast('¡Premium activado!'); }
+    else msg.textContent = 'No encuentro una suscripción activa con ese email. Revisa que sea el mismo con el que pagaste o escribe a '+CONFIG.email+'.';
+  } catch(e){ msg.textContent = 'No hay conexión ahora mismo. Inténtalo en un rato.'; }
+}
+async function renovar(){
+  if (!S.premium || S.premium.demo || !S.premium.email || !CONFIG.api) return;
+  if ((S.premium.hasta||0)*1000 > Date.now() + 864e5) return;
+  try {
+    const r = await fetch(CONFIG.api+'/premium', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({email:S.premium.email})});
+    const j = await r.json(); if (j.ok){ S.premium.hasta = j.hasta; save(); render(); }
+  } catch(e) {}
+}
+
+/* ===== AJUSTES ===== */
+function vAjustes(){
+  const P = S.perfil;
+  abre(`<h2>Ajustes</h2>
+  <form data-form="perfil"><h3 style="margin-top:14px">Tus datos para las facturas</h3>
+    <label for="p1">Nombre o razón social</label><input id="p1" name="nombre" value="${esc(P.nombre)}">
+    <label for="p2">NIF</label><input id="p2" name="nif" value="${esc(P.nif)}">
+    <label for="p3">Dirección</label><input id="p3" name="dir" value="${esc(P.dir)}">
+    <button class="ink" style="margin-top:12px">Guardar datos</button></form>
+  <h3 style="margin-top:20px">Suscripción</h3>
+  <div class="row" style="margin-top:8px"><button data-act="prem">${premium()?'Ver mi Premium':'Hazte Premium / Ya he pagado'}</button>${CONFIG.portal?`<a href="${esc(CONFIG.portal)}" target="_blank" rel="noopener"><button type="button">Gestionar suscripción</button></a>`:''}</div>
+  <h3 style="margin-top:20px">Copia de seguridad</h3>
+  <p class="mut">Tus datos viven solo en este dispositivo. Guarda una copia para no perderlos o para pasarlos a otro.</p>
+  <div class="row"><button data-act="exporta">Descargar copia</button><button data-act="copia">Copiar copia</button></div>
+  <label for="imp">Restaurar: pega aquí una copia o elige el archivo</label>
+  <textarea id="imp" rows="3" placeholder='{"tareas":[…]}'></textarea>
+  <div class="row" style="margin-top:8px"><input type="file" id="impF" accept=".json,application/json" aria-label="Archivo de copia" style="flex:1"><button data-act="importa">Restaurar</button></div>
+  <h3 style="margin-top:20px">Empezar de cero</h3>
+  <p class="mut">Borra tareas, cuentas y menús de este dispositivo (por ejemplo, los datos de ejemplo).</p>
+  <button data-act="vacia">Borrar todos mis datos</button>
+  <button data-act="cierra" style="width:100%;margin-top:18px">Cerrar</button>`);
+}
+
+/* ===== Bienvenida ===== */
+const GUIA = [
+  ['1','Bienvenido a Autónomo Easy','Tu día, tus cuentas y tus comidas en un solo sitio. Te lo enseño en 4 toques.'],
+  ['2','Agenda','Toca un día de la semana y apunta tareas. Márcalas con ✓ cuando las hagas. Los plazos de Hacienda se añaden con un botón.'],
+  ['3','Cuentas','Pulsa «+ Ingreso» cuando cobres y «+ Gasto» cuando pagues. Autónomo Easy te dice cuánto apartar para el IVA y el IRPF del trimestre.'],
+  ['4','Menú y compra','Elige los platos de la semana y la lista de la compra se hace sola. ¿Dudas? En «Ayuda» te contesta el asistente.']
+];
+function guia(n){
+  n = n||0; S.visto = true; save(); const g = GUIA[n], ult = n===GUIA.length-1;
+  abre(`<div style="text-align:center"><div class="paso">${g[0]}</div><h2>${esc(g[1])}</h2><p style="font-size:17px">${esc(g[2])}</p>
+  <div class="dots">${GUIA.map((_,i)=>`<i class="${i===n?'on':''}"></i>`).join('')}</div>
+  ${ult?`<button class="pri" data-act="fin" style="width:100%">Empezar</button><button data-act="ejemplo" style="width:100%;margin-top:8px">Empezar con datos de ejemplo</button>`
+       :`<button class="pri" data-act="guia" data-n="${n+1}" style="width:100%">Siguiente</button><button class="lnk" data-act="fin" style="margin-top:8px">Saltar</button>`}</div>`);
+}
+function cargaEjemplo(){
+  const h = new Date(), d = n => iso(addD(h,n)), l = lunes(h);
+  S.tareas.push({id:uid(),fecha:d(0),texto:'Enviar presupuesto a Marta'},{id:uid(),fecha:d(0),texto:'Comprar tóner',hecha:true},{id:uid(),fecha:d(1),texto:'Llamar al gestor'});
+  S.movs.push({id:uid(),tipo:'ingreso',fecha:d(-10),concepto:'Diseño de logotipo',quien:'Panadería Sol',base:400,iva:21,ret:15},
+              {id:uid(),tipo:'ingreso',fecha:d(-3),concepto:'Gestión de redes (mes)',quien:'Clínica Norte',base:250,iva:21,ret:15},
+              {id:uid(),tipo:'gasto',fecha:d(-5),concepto:'Cuota de Canva Pro',quien:'Canva',base:10,iva:21});
+  [[0,'Lentejas con verduras'],[1,'Tortilla de patatas'],[2,'Pollo al horno con patatas']].forEach(([i,p])=>{ const r=RECETAS.find(x=>x[0]===p); S.menu[iso(addD(l,i))]={comida:{plato:r[0],ing:r[1]}}; });
+  S.compra.push({id:uid(),texto:'Leche'},{id:uid(),texto:'Pan'});
+  S.visto = true; save();
+}
+
+/* ===== Hoja modal ===== */
+function abre(html){ $('#sheet').innerHTML = html; $('#ov').classList.add('on'); const f=$('#sheet input:not([type=hidden]),#sheet button'); f&&f.focus(); }
+function cierra(){ $('#ov').classList.remove('on'); }
+$('#ov').addEventListener('click', e=>{ if (e.target.id==='ov') cierra(); });
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') cierra(); });
+
+/* ===== Acciones ===== */
+const byId = (arr,id) => arr.find(x=>x.id===id);
+const ACT = {
+  dia: b => { diaSel=b.dataset.d; render(); },
+  sem: b => { diaSel=iso(addD(parse(diaSel), +b.dataset.n)); render(); },
+  hecha: b => { const t=byId(S.tareas,b.dataset.id); t.hecha=!t.hecha; save(); render(); },
+  borraT: b => borrarCon('tareas', b.dataset.id, 'Tarea borrada'),
+  traer: () => { const hoy=iso(new Date()); S.tareas.forEach(t=>{ if(!t.hecha&&t.fecha<hoy) t.fecha=diaSel; }); save(); render(); },
+  fiscal: () => abre(`<h2>Calendario fiscal</h2><p class="mut">Plazos habituales para autónomos en estimación directa. Orientativo: confírmalo en la Agencia Tributaria.</p><ul class="list">${FISCAL.map(([f,t])=>`<li><b style="width:7.5em;flex:none">${esc(f.split('-').reverse().join('/'))}</b><span>${esc(t)}</span></li>`).join('')}</ul><button class="ink" data-act="fiscalAgenda" style="width:100%;margin-top:12px">Añadir los plazos a mi agenda</button><button data-act="cierra" style="width:100%;margin-top:8px">Cerrar</button>`),
+  fiscalAgenda: () => { let n=0; for (const [f,t] of FISCAL){ if(!S.tareas.some(x=>x.fecha===f&&x.texto===t)){ S.tareas.push({id:uid(),fecha:f,texto:t}); n++; } } save(); cierra(); render(); toast(n?'Plazos añadidos a la agenda':'Ya estaban en tu agenda'); },
+  filtro: b => { filtro=b.dataset.f; render(); },
+  nuevoMov: b => { if (!premium() && S.movs.length>=CONFIG.limiteGratis) return vPremium(); formMov(b.dataset.t||'ingreso'); totMov(); },
+  rapida: b => pregunta(b.textContent),
+  ejemplo: () => { cargaEjemplo(); cierra(); go('agenda'); toast('Datos de ejemplo cargados. Bórralos cuando quieras.'); },
+  guia: b => guia(+b.dataset.n),
+  vacia: b => { if(!b.dataset.ok){ b.dataset.ok=1; b.textContent='Toca otra vez para borrarlo todo'; b.classList.add('pri'); return; } S.tareas=[];S.movs=[];S.menu={};S.compra=[]; save(); cierra(); render(); toast('Todo borrado'); },
+  editMov: b => { formMov(byId(S.movs,b.dataset.id)); totMov(); },
+  tipo: b => { const f=b.closest('form'); const d=Object.fromEntries(new FormData(f)); d.tipo=b.dataset.t; d.id=f.dataset.id; formMov(d); totMov(); },
+  borraMov: b => { cierra(); borrarCon('movs', b.dataset.id, 'Movimiento borrado'); },
+  factura: b => { if (!premium()) return vPremium(); const m=byId(S.movs,b.dataset.id); abre(factura(m)+`<div class="row" style="margin-top:14px"><button class="pri grow" data-act="imprime" data-id="${m.id}">Imprimir o guardar PDF</button><button data-act="cierra">Cerrar</button></div>`); },
+  imprime: b => { $('#print').innerHTML = factura(byId(S.movs,b.dataset.id)); try { window.print(); } catch(e) { toast('Imprime desde la app instalada'); } },
+  semM: b => { semMenu = +b.dataset.n ? iso(addD(parse(semMenu), +b.dataset.n)) : iso(lunes(new Date())); render(); },
+  slot: b => formSlot(b.dataset.d, b.dataset.k),
+  vaciaSlot: b => { const m=S.menu[b.dataset.d]; if(m) delete m[b.dataset.k]; save(); cierra(); render(); },
+  receta: b => { const r=RECETAS[+b.dataset.i]; const f=$('#sheet form'); f.elements.plato.value=r[0]; f.elements.ing.value=r[1]; },
+  genCompra: () => {
+    if (!premium()) return vPremium();
+    const l=parse(semMenu); const tengo=new Set(S.compra.map(c=>norm(c.texto))); let n=0;
+    for (let i=0;i<7;i++){ const m=S.menu[iso(addD(l,i))]||{}; for (const k of ['comida','cena']) for (const ing of (m[k]?.ing||'').split(',')){ const t=ing.trim(); if(t&&!tengo.has(norm(t))){ tengo.add(norm(t)); S.compra.push({id:uid(),texto:t}); n++; } } }
+    save(); render(); toast(n?n+' productos añadidos':'No hay ingredientes nuevos en el menú de esta semana');
+  },
+  hechaC: b => { const c=byId(S.compra,b.dataset.id); c.hecha=!c.hecha; save(); render(); },
+  borraC: b => borrarCon('compra', b.dataset.id, 'Producto quitado'),
+  limpiaC: () => { S.compra=S.compra.filter(c=>!c.hecha); save(); render(); },
+  prem: () => vPremium(),
+  pagar: b => { const url=CONFIG[b.dataset.p]; if(!url){ $('#aMsg').textContent='Los pagos aún no están activados en esta versión de pruebas. Usa el código de prueba.'; return; } location.href = url; },
+  exporta: () => { const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='autonomo-easy-copia-'+iso(new Date())+'.json'; document.body.appendChild(a); a.click(); a.remove(); toast('Copia descargada'); },
+  copia: async () => { try { await navigator.clipboard.writeText(JSON.stringify(S)); toast('Copia copiada: pégala en Notas o en un email'); } catch(e) { $('#imp').value=JSON.stringify(S); toast('Selecciona el texto del cuadro y cópialo'); } },
+  importa: async () => {
+    let txt = $('#imp').value.trim(); const f=$('#impF').files[0]; if (f) txt = await f.text();
+    try { const d=JSON.parse(txt); if(!d||!Array.isArray(d.tareas)) throw 0; const prem=S.premium; S=Object.assign({tareas:[],movs:[],menu:{},compra:[],perfil:{nombre:'',nif:'',dir:''}},d); S.premium=S.premium||prem; save(); cierra(); render(); toast('Datos restaurados'); }
+    catch(e){ toast('Esa copia no es válida'); }
+  },
+  fin: () => { S.visto=true; save(); cierra(); },
+  cierra: () => cierra()
+};
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-act]'); if (b){ e.preventDefault(); ACT[b.dataset.act]?.(b); return; }
+  const n = e.target.closest('#nav button'); if (n) go(n.dataset.v);
+});
+$('#bPrem').addEventListener('click', vPremium);
+$('#bAjustes').addEventListener('click', vAjustes);
+$('#bAyudaH').addEventListener('click', ()=>guia(0));
+
+const FORMS = {
+  tarea: f => { const t=f.elements.t.value.trim(); if(!t) return; S.tareas.push({id:uid(),fecha:diaSel,texto:t}); save(); render(); $('[data-form=tarea] input')?.focus(); },
+  compra: f => { const t=f.elements.t.value.trim(); if(!t) return; S.compra.push({id:uid(),texto:t}); save(); render(); $('[data-form=compra] input')?.focus(); },
+  mov: f => { const d=Object.fromEntries(new FormData(f)); d.base=+String(d.base).replace(',','.'); d.iva=+d.iva; d.ret=+(d.ret||0);
+    if (f.dataset.id){ Object.assign(byId(S.movs,f.dataset.id), d); } else { if(!premium()&&S.movs.length>=CONFIG.limiteGratis) return vPremium(); S.movs.push({id:uid(),...d}); }
+    save(); cierra(); render(); toast('Guardado'); },
+  slot: f => { const d=f.dataset.d, k=f.dataset.k; S.menu[d]=S.menu[d]||{}; const plato=f.elements.plato.value.trim(); if(plato) S.menu[d][k]={plato,ing:f.elements.ing.value.trim()}; else delete S.menu[d][k]; save(); cierra(); render(); },
+  chat: f => { const q=f.elements.q.value.trim(); if(!q) return; f.elements.q.value=''; pregunta(q); },
+  activar: f => activar(f.elements.v.value),
+  perfil: f => { S.perfil=Object.fromEntries(new FormData(f)); save(); toast('Datos guardados'); }
+};
+document.addEventListener('submit', e=>{ const f=e.target.closest('[data-form]'); if(!f) return; e.preventDefault(); FORMS[f.dataset.form]?.(f); });
+window.addEventListener('hashchange', ()=>{ const h=location.hash.slice(1); if (VISTAS.includes(h)&&h!==vista){ vista=h; render(); } });
+
+render();
+if (/pagado/.test(location.search)) vPremium(); else if (!S.visto) guia(0);
+renovar();
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(()=>{}); } catch(e) {} }
+}
+</script>
+</body>
+</html>
